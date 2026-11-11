@@ -1,14 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { authService } from "../services/authService";
+import type { User } from "../types";
 
-interface User {
-    email: string;
-}
-
-interface AuthContextType {
+type AuthContextType = {
     user: User | null;
     isAuthenticated: boolean;
-    login: (email: string, password: string) => boolean;
-    logout: () => void;
+    login: (email: string, password: string) => Promise<boolean>;
+    logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -16,18 +14,21 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider( { children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
 
-    const login = (email: string, password: string) => {
-        if (
-            email === "admin@comicstore.com" &&
-            password === "Admin123"
-        ){
-            setUser({ email });
+    const login = async (email: string, password: string) => {
+        try {
+            const authenticatedUser = await authService.login({ email, password });
+            setUser(authenticatedUser);
             return true;
+        } catch (error) {
+            if (error instanceof Error && error.message === "Invalid email or password") {
+                return false;
+            }
+            throw error;
         }
-        return false;
     };
 
-    const logout= () => {
+    const logout = async () => {
+        await authService.logout();
         setUser(null);
     };
 

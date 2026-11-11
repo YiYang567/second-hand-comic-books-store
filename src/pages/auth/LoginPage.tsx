@@ -1,57 +1,67 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import "../../styles/CommonStyles.css";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setIsSubmitting(true);
 
-    const success = await login(email, password);
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
 
-    setIsSubmitting(false);
+    try {
+      const success = await login(email, password);
 
-    if (success) {
-      navigate("/dashboard", { replace: true });
-    } else {
-      setError("Invalid email or password.");
+      if (success) {
+        navigate("/", { replace: true });
+      } else {
+        setError("Invalid email or password.");
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to log in. Please try again.");
     }
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <label htmlFor="email">Email</label>
+      <h1 className="h1">Login</h1>
+      <label htmlFor="email" className="label">
+        Email <span className="required">*</span>
+      </label>
       <input
         id="email"
+        name="email"
         type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        className="input"
+        placeholder="Enter your email"
         required
+        autoComplete="email"
       />
 
-      <label htmlFor="password">Password</label>
+      <label htmlFor="password" className="label">
+        Password <span className="required">*</span>
+      </label>
       <input
         id="password"
+        name="password"
         type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
+        className="input"
+        placeholder="Enter your password"
         required
+        autoComplete="current-password"
       />
 
       {error && <p role="alert">{error}</p>}
 
-      <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Signing in..." : "Sign in"}
-      </button>
+      <button type="submit">Sign in</button>
     </form>
   );
 }
