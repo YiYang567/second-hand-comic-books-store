@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import App from "../App";
 import LoginPage from "../pages/auth/LoginPage";
+import ProtectedRoute from "./ProtectedRoute";
+
 
 function AppRoutes() {
     return (

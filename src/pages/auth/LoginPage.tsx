@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "../../styles/CommonStyles.css";
@@ -7,61 +7,72 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-
-    const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "");
-    const password = String(formData.get("password") ?? "");
+    setSubmitting(true);
 
     try {
-      const success = await login(email, password);
+      const result = await login(email, password);
 
-      if (success) {
-        navigate("/", { replace: true });
-      } else {
-        setError("Invalid email or password.");
+      if (result.error) {
+        setError("Invalid email or password. Please try again");
+        return;
       }
+
+      navigate("/",{ replace:true });
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Unable to log in. Please try again.");
+      console.error("Login Failed", error);
+      setError("Something went wrong unable to log in. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1 className="h1">Login</h1>
-      <label htmlFor="email" className="label">
-        Email <span className="required">*</span>
-      </label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        className="input"
-        placeholder="Enter your email"
-        required
-        autoComplete="email"
-      />
+    <div className="Login-container">
+      <div className="Login-card">
+        <h1>Comic Store</h1>
+        <h3>Login</h3>
 
-      <label htmlFor="password" className="label">
-        Password <span className="required">*</span>
-      </label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        className="input"
-        placeholder="Enter your password"
-        required
-        autoComplete="current-password"
-      />
-
-      {error && <p role="alert">{error}</p>}
-
-      <button type="submit">Sign in</button>
-    </form>
+        <form onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="email"> Email Address</label>
+            <input id="email" 
+            type="email" 
+            value={email} 
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="Enter your email"
+            required
+            autoComplete="username"
+            />
+          </div>
+          <div>
+            <label htmlFor="password"> Password </label>
+            <input id="password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Enter your password"
+            required
+            autoComplete="current password"
+            />
+          </div>
+          {error && (
+            <p role="alert" className="login-error">
+              {error}
+            </p>
+          )}
+          <button type="submit" disabled={submitting}>
+            {submitting ? "Login in ..." : "Login"}
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }
