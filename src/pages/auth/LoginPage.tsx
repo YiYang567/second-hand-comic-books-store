@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import InputField from "../../components/common/InputField";
+import Button from "../../components/common/Button";
 import "../../styles/CommonStyles.css";
+
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -25,7 +28,7 @@ export default function LoginPage() {
         return;
       }
 
-      navigate("/",{ replace:true });
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       console.error("Login Failed", error);
       setError("Something went wrong unable to log in. Please try again.");
@@ -37,40 +40,40 @@ export default function LoginPage() {
   return (
     <div className="Login-container">
       <div className="Login-card">
-        <h1>Comic Store</h1>
+        <h1>Second-hand Comic Store</h1>
         <h3>Login</h3>
 
         <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="email"> Email Address</label>
-            <input id="email" 
-            type="email" 
-            value={email} 
-            onChange={(event) => setEmail(event.target.value)}
+          <InputField
+            id="email"
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={setEmail}
             placeholder="Enter your email"
             required
             autoComplete="username"
-            />
-          </div>
-          <div>
-            <label htmlFor="password"> Password </label>
-            <input id="password"
+          />
+
+          <InputField
+            id="password"
+            label="Password"
             type="password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={setPassword}
             placeholder="Enter your password"
             required
-            autoComplete="current password"
-            />
-          </div>
+            autoComplete="current-password"
+          />
+
           {error && (
             <p role="alert" className="login-error">
               {error}
             </p>
           )}
-          <button type="submit" disabled={submitting}>
-            {submitting ? "Login in ..." : "Login"}
-          </button>
+          <Button type="submit" disabled={submitting}>
+            {submitting ? "Logging in..." : "Login"}
+          </Button>
         </form>
       </div>
     </div>

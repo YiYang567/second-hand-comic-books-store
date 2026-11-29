@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabaseClient";
+import { authService } from "../services/authService";
 
 type AuthContextType = {
     user: User | null;
@@ -53,22 +54,23 @@ export function AuthProvider( {
         email: string, 
         password: string
     ): Promise<{ error: string | null }> => {
-        const { error } = await supabase.auth.signInWithPassword({
-            email: email.trim(),
+        const result = await authService.login({
+            email,
             password,
         });
 
+        if (result.user) {
+            setUser(result.user);
+            setLoading(false);
+        }
+
         return {
-            error: error?.message ?? null,
+            error: result.error,
         };
     };
 
-    const logout = async() => {
-        const { error } = await supabase.auth.signOut();
-
-        if(error) {
-            throw error;
-        }
+    const logout = async () => {
+        await authService.logout();
     };
 
 
