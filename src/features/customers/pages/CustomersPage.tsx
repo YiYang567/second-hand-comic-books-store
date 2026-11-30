@@ -1,5 +1,6 @@
 import CustomerList from "../components/CustomerList";
-import type { Customer } from "../types";
+import type { Customer } from "../types/types";
+import "../styles/customers.css";
 
 const mockCustomers: Customer[] = [
   {
@@ -19,11 +20,28 @@ const mockCustomers: Customer[] = [
 
 export default function CustomersPage() {
   return (
-    <main>
-      <h1>Customers</h1>
-      <p>Total customers: {mockCustomers.length}</p>
+    <main className="customers-page">
+      {/* Page Header */}
+      <header className="customers-header">
+        <div>
+          <h1>Customers</h1>
+          <p>Manage your customer database and membership information.</p>
+        </div>
+      </header>
 
-      <CustomerList customers={mockCustomers} />
+      {/* customer summary */}
+      <section className="customers-summary" aria-label="Custemer Summary">
+        <div className="customer-stat-card">
+          <span className="stat-label">Total </span>
+          <span className="stat-value">{mockCustomers.length} </span>
+          <span className="stat-description"> Custemers in the database</span>
+        </div>
+      </section>
+
+      {/* customer list */}
+      <section className="customers-list-section" aria-label="Customer list">
+        <CustomerList customers={mockCustomers} />
+      </section>
     </main>
   );
 }

@@ -1,0 +1,159 @@
+/* ==============================
+   Customers Page
+================================ */
+
+.customers-page {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  text-align: left;
+  color: var(--text);
+}
+
+/* ==============================
+   Page Header
+================================ */
+
+.customers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.customers-header h1 {
+  font-size: 2rem;
+  letter-spacing: -0.5px;
+  margin: 0 0 0.5rem;
+  color: var(--text-h);
+}
+
+.customers-header p {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+/* ==============================
+   Customer Summary
+================================ */
+
+.customers-summary {
+  display: flex;
+  gap: 1rem;
+}
+
+.customer-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 180px;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat-value {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.stat-description {
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+/* ==============================
+   Customer List Section
+================================ */
+
+.customers-list-section {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  overflow-x: auto;
+}
+
+/* ==============================
+   Customer Table
+================================ */
+
+.customers-list-section table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.customers-list-section caption {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-h);
+  padding-bottom: 1rem;
+}
+
+.customers-list-section th,
+.customers-list-section td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.customers-list-section th {
+  font-weight: 600;
+  color: var(--text-h);
+  background: var(--social-bg);
+}
+
+.customers-list-section tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.customers-list-section tbody tr:hover {
+  background: var(--accent-bg);
+}
+
+.customers-list-section tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==============================
+   Responsive Layout
+================================ */
+
+@media (max-width: 768px) {
+  .customers-page {
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .customers-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .customers-summary {
+    flex-direction: column;
+  }
+
+  .customer-stat-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .customers-list-section {
+    padding: 0.75rem;
+  }
+}

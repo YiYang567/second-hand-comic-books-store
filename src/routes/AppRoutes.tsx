@@ -6,18 +6,19 @@ import LoginPage from "../pages/auth/LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
-    return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<App />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route element={<ProtectedRoute />}>
-                    <Route path="/dashboard" element={<CustomersPage />} />
-                </Route>
-                <Route path="*" element={<h1>404 Page not Found</h1>} />
-            </Routes>
-        </BrowserRouter>
-    );
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<App />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<CustomersPage />} />
+        </Route>
+        <Route path="*" element={<h1>404 Page not Found</h1>} />
+        <Route path="/customers" element={<CustomersPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default AppRoutes;
