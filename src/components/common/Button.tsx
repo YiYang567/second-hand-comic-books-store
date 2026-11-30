@@ -16,7 +16,7 @@ export default function Button ({
          type={type}
          disabled={disabled}
          onClick={onClick}
-         className="common-button"
+         className="primary-button"
          >
             {children}
          </button>
