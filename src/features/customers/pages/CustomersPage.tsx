@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from "react";
 import CustomerList from "../components/CustomerList";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
@@ -17,8 +18,41 @@ const mockCustomers: Customer[] = [
     isMember: false,
   },
 ];
+// Membership filter options
+type MembershipFilter = "all" | "member" | "regular";
 
 export default function CustomersPage() {
+  // Current text in the search input
+  const [searchInput, setSearchInput] = useState("");
+
+  // Search keyword confirmed by clicking Search
+  const [appliedSearchTerm, setAppliedSearchTerm] = useState("");
+  // Membership filter
+  const [membershipFilter, setMembershipFilter] =
+    useState<MembershipFilter>("all");
+
+  // Apply search when the form is submitted
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAppliedSearchTerm(searchInput.trim());
+  };
+
+  // Filter customers by search term and membership status
+  const filteredCustomers = mockCustomers.filter((customer) => {
+    const normalizedSearchTerm = appliedSearchTerm.trim().toLowerCase();
+
+    const matchesSearch =
+      customer.name.toLowerCase().includes(normalizedSearchTerm) ||
+      customer.email.toLowerCase().includes(normalizedSearchTerm);
+
+    const matchesMembership =
+      membershipFilter === "all" ||
+      (membershipFilter === "member" && customer.isMember) ||
+      (membershipFilter === "regular" && !customer.isMember);
+
+    return matchesSearch && matchesMembership;
+  });
+
   return (
     <main className="customers-page">
       {/* Page Header */}
@@ -37,10 +71,48 @@ export default function CustomersPage() {
           <span className="stat-description"> Custemers in the database</span>
         </div>
       </section>
+      {/* Search and Membership Filter */}
+      <section
+        className="customers-controls"
+        aria-label="Customer search and filters"
+      >
+        <form className="customers-search" onSubmit={handleSearch}>
+          <label htmlFor="customer-search">Search Customers</label>
+          <div className="customers-search-row">
+            <input
+              id="customer-search"
+              type="search"
+              placeholder="Search by name or email..."
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+            <button type="submit">Search</button>
+          </div>
+        </form>
+
+        <div className="customers-filter">
+          <label htmlFor="membership-filter">Membership</label>
+
+          <select
+            id="membership-filter"
+            value={membershipFilter}
+            onChange={(event) =>
+              setMembershipFilter(event.target.value as MembershipFilter)
+            }
+          >
+            <option value="all">All Customers</option>
+            <option value="member">Members</option>
+            <option value="regular">Regular Customers</option>
+          </select>
+        </div>
+      </section>
 
       {/* customer list */}
       <section className="customers-list-section" aria-label="Customer list">
-        <CustomerList customers={mockCustomers} />
+        <p className="customers-results-count">
+          Showing {filteredCustomers.length} of {mockCustomers.length} customers
+        </p>
+        <CustomerList customers={filteredCustomers} />
       </section>
     </main>
   );
