@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import CustomerList from "../components/CustomerList";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
@@ -22,16 +22,24 @@ const mockCustomers: Customer[] = [
 type MembershipFilter = "all" | "member" | "regular";
 
 export default function CustomersPage() {
-  // Search input state
-  const [searchTerm, setSearchTerm] = useState("");
+  // Current text in the search input
+  const [searchInput, setSearchInput] = useState("");
 
-  // Membership filter state
+  // Search keyword confirmed by clicking Search
+  const [appliedSearchTerm, setAppliedSearchTerm] = useState("");
+  // Membership filter
   const [membershipFilter, setMembershipFilter] =
     useState<MembershipFilter>("all");
 
+  // Apply search when the form is submitted
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAppliedSearchTerm(searchInput.trim());
+  };
+
   // Filter customers by search term and membership status
   const filteredCustomers = mockCustomers.filter((customer) => {
-    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+    const normalizedSearchTerm = appliedSearchTerm.trim().toLowerCase();
 
     const matchesSearch =
       customer.name.toLowerCase().includes(normalizedSearchTerm) ||
@@ -68,17 +76,19 @@ export default function CustomersPage() {
         className="customers-controls"
         aria-label="Customer search and filters"
       >
-        <div className="customers-search">
+        <form className="customers-search" onSubmit={handleSearch}>
           <label htmlFor="customer-search">Search Customers</label>
-
-          <input
-            id="customer-search"
-            type="search"
-            placeholder="Search by name or email..."
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-          />
-        </div>
+          <div className="customers-search-row">
+            <input
+              id="customer-search"
+              type="search"
+              placeholder="Search by name or email..."
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+            <button type="submit">Search</button>
+          </div>
+        </form>
 
         <div className="customers-filter">
           <label htmlFor="membership-filter">Membership</label>
@@ -102,7 +112,7 @@ export default function CustomersPage() {
         <p className="customers-results-count">
           Showing {filteredCustomers.length} of {mockCustomers.length} customers
         </p>
-        <CustomerList customers={mockCustomers} />
+        <CustomerList customers={filteredCustomers} />
       </section>
     </main>
   );
