@@ -1,3 +1,4 @@
+import { useState } from "react";
 import CustomerList from "../components/CustomerList";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
@@ -17,8 +18,33 @@ const mockCustomers: Customer[] = [
     isMember: false,
   },
 ];
+// Membership filter options
+type MembershipFilter = "all" | "member" | "regular";
 
 export default function CustomersPage() {
+  // Search input state
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Membership filter state
+  const [membershipFilter, setMembershipFilter] =
+    useState<MembershipFilter>("all");
+
+  // Filter customers by search term and membership status
+  const filteredCustomers = mockCustomers.filter((customer) => {
+    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+
+    const matchesSearch =
+      customer.name.toLowerCase().includes(normalizedSearchTerm) ||
+      customer.email.toLowerCase().includes(normalizedSearchTerm);
+
+    const matchesMembership =
+      membershipFilter === "all" ||
+      (membershipFilter === "member" && customer.isMember) ||
+      (membershipFilter === "regular" && !customer.isMember);
+
+    return matchesSearch && matchesMembership;
+  });
+
   return (
     <main className="customers-page">
       {/* Page Header */}
@@ -37,9 +63,45 @@ export default function CustomersPage() {
           <span className="stat-description"> Custemers in the database</span>
         </div>
       </section>
+      {/* Search and Membership Filter */}
+      <section
+        className="customers-controls"
+        aria-label="Customer search and filters"
+      >
+        <div className="customers-search">
+          <label htmlFor="customer-search">Search Customers</label>
+
+          <input
+            id="customer-search"
+            type="search"
+            placeholder="Search by name or email..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
+        </div>
+
+        <div className="customers-filter">
+          <label htmlFor="membership-filter">Membership</label>
+
+          <select
+            id="membership-filter"
+            value={membershipFilter}
+            onChange={(event) =>
+              setMembershipFilter(event.target.value as MembershipFilter)
+            }
+          >
+            <option value="all">All Customers</option>
+            <option value="member">Members</option>
+            <option value="regular">Regular Customers</option>
+          </select>
+        </div>
+      </section>
 
       {/* customer list */}
       <section className="customers-list-section" aria-label="Customer list">
+        <p className="customers-results-count">
+          Showing {filteredCustomers.length} of {mockCustomers.length} customers
+        </p>
         <CustomerList customers={mockCustomers} />
       </section>
     </main>
