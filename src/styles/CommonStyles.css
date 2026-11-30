@@ -43,3 +43,47 @@
 .required {
   color: #dc2626;
 }
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.form-field label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #33334a;
+}
+
+.form-field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccccd8;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.form-field input:focus {
+    outline: none;
+    border-color: #555577;
+}
+
+.primary-button {
+    padding: 12px;
+    background-color: #454577;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.primary-button:not(:disabled):hover {
+    background-color: #303054;
+}
+
+.primary-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}

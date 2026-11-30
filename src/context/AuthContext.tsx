@@ -1,39 +1,87 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "../lib/supabaseClient";
 import { authService } from "../services/authService";
-import type { User } from "../types";
 
 type AuthContextType = {
     user: User | null;
-    isAuthenticated: boolean;
-    login: (email: string, password: string) => Promise<boolean>;
+    loading: boolean;
+    login: (email: string, password: string) => Promise<{ error: string | null }>;
     logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider( { children }: { children: ReactNode }) {
+export function AuthProvider( { 
+    children 
+}: { 
+    children: ReactNode 
+}) {
     const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
 
-    const login = async (email: string, password: string) => {
-        try {
-            const authenticatedUser = await authService.login({ email, password });
-            setUser(authenticatedUser);
-            return true;
-        } catch (error) {
-            if (error instanceof Error && error.message === "Invalid email or password") {
-                return false;
+    useEffect(() => {
+        let mounted = true;
+
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (mounted) {
+                setUser(session?.user ?? null);
+                setLoading(false);
             }
-            throw error;
+        });
+
+        supabase.auth.getSession().then(({ data, error}) => {
+            if(!mounted) return;
+
+            if (error){
+                console.error("Could not retrive session", error.message);
+            }
+
+            setUser(data.session?.user ?? null);
+            setLoading(false);
+            });
+
+            return () => {
+                mounted = false;
+                subscription.unsubscribe();
+            };
+        }, []);
+    
+
+    const login = async (
+        email: string, 
+        password: string
+    ): Promise<{ error: string | null }> => {
+        const result = await authService.login({
+            email,
+            password,
+        });
+
+        if (result.user) {
+            setUser(result.user);
+            setLoading(false);
         }
+
+        return {
+            error: result.error,
+        };
     };
 
     const logout = async () => {
         await authService.logout();
-        setUser(null);
     };
 
+
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout }}>
+        <AuthContext.Provider value={{ 
+            user, 
+            loading,
+            login,
+            logout,
+        }}
+        >
             {children}
         </AuthContext.Provider>
     );
