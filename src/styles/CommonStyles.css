@@ -87,3 +87,54 @@
     opacity: 0.65;
     cursor: not-allowed;
 }
+
+
+.orders-page {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.orders-page .h1 {
+  margin-top: 0;
+}
+
+.orders-description {
+  margin-bottom: 24px;
+}
+
+.orders-table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.orders-table caption {
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.orders-table th,
+.orders-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.orders-table th {
+  background: #f8f8f5;
+  font-weight: 600;
+}
+
+.orders-table tbody tr:hover {
+  background: #fafafa;
+}
