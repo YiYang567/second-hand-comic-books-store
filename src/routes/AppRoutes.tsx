@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import App from "../App";
 import CustomersPage from "../features/customers/pages/CustomersPage";
 import OrdersPage from "../features/orders/pages/OrdersPage";
+import CreateOrderPage from "../features/orders/pages/CreateOrderPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -15,6 +16,7 @@ function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<CustomersPage />} />
           <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/create" element={<CreateOrderPage />} />
         </Route>
         <Route path="*" element={<h1>404 Page not Found</h1>} />
         <Route path="/customers" element={<CustomersPage />} />
