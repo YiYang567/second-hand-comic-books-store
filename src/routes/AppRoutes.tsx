@@ -6,6 +6,7 @@ import OrdersPage from "../features/orders/pages/OrdersPage";
 import CreateOrderPage from "../features/orders/pages/CreateOrderPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
+import OrderDetailsPage from "../features/orders/pages/OrderDetailsPage";
 
 function AppRoutes() {
   return (
@@ -17,6 +18,7 @@ function AppRoutes() {
           <Route path="/dashboard" element={<CustomersPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/orders/create" element={<CreateOrderPage />} />
+          <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
         </Route>
         <Route path="*" element={<h1>404 Page not Found</h1>} />
         <Route path="/customers" element={<CustomersPage />} />
