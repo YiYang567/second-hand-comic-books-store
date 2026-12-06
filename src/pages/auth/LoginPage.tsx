@@ -1,67 +1,82 @@
 import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import InputField from "../../components/common/InputField";
+import Button from "../../components/common/Button";
 import "../../styles/CommonStyles.css";
+import "./LoginPage.css"
+
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-
-    const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "");
-    const password = String(formData.get("password") ?? "");
+    setSubmitting(true);
 
     try {
-      const success = await login(email, password);
+      const result = await login(email, password);
 
-      if (success) {
-        navigate("/", { replace: true });
-      } else {
-        setError("Invalid email or password.");
+      if (result.error) {
+        setError("Invalid email or password. Please try again");
+        return;
       }
+
+      navigate("/dashboard", { replace: true });
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Unable to log in. Please try again.");
+      console.error("Login Failed", error);
+      setError("Something went wrong unable to log in. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1 className="h1">Login</h1>
-      <label htmlFor="email" className="label">
-        Email <span className="required">*</span>
-      </label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        className="input"
-        placeholder="Enter your email"
-        required
-        autoComplete="email"
-      />
+    <div className="Login-container">
+      <div className="Login-card">
+        <h1>Second-hand Comic Store</h1>
+        <h3>Login</h3>
 
-      <label htmlFor="password" className="label">
-        Password <span className="required">*</span>
-      </label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        className="input"
-        placeholder="Enter your password"
-        required
-        autoComplete="current-password"
-      />
+        <form onSubmit={handleSubmit}>
+          <InputField
+            id="email"
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            placeholder="Enter your email"
+            required
+            autoComplete="username"
+          />
 
-      {error && <p role="alert">{error}</p>}
+          <InputField
+            id="password"
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            placeholder="Enter your password"
+            required
+            autoComplete="current-password"
+          />
 
-      <button type="submit">Sign in</button>
-    </form>
+          {error && (
+            <p role="alert" className="login-error">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={submitting}>
+            {submitting ? "Logging in..." : "Login"}
+          </Button>
+        </form>
+      </div>
+    </div>
   );
 }
