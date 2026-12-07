@@ -1,18 +1,17 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-
-import './App.css'
+import "./App.css";
+import { useEffect } from "react";
+import { testSupabaseConnection } from "./services/connectionTest";
 
 function App() {
-  
+  useEffect(() => {
+    testSupabaseConnection();
+  }, []);
 
   return (
-    <>
-      <div className='App'>
-           <h1>Second-Hand Comic Books Store</h1>
-      </div>
-    </>
-  )
+    <div className="App">
+      <h1>Second-Hand Comic Books Store</h1>
+    </div>
+  );
 }
 
-export default App
+export default App;
