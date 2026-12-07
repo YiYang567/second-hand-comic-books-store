@@ -3,7 +3,6 @@ import CustomerList from "../components/CustomerList";
 import CustomerDetails from "../components/CustomerDetails";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
-import AddCustomerForm from "../components/AddCustomerForm";
 
 const mockCustomers: Customer[] = [
   {
@@ -20,7 +19,6 @@ const mockCustomers: Customer[] = [
     isMember: false,
   },
 ];
-
 // Membership filter options
 type MembershipFilter = "all" | "member" | "regular";
 
@@ -37,9 +35,6 @@ export default function CustomersPage() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
   );
-  const [customers, setCustomers] = useState<Customer[]>(mockCustomers);
-
-  const [showAddForm, setShowAddForm] = useState(false);
 
   // Apply search when the form is submitted
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -54,14 +49,8 @@ export default function CustomersPage() {
     setSelectedCustomer(null);
   };
 
-  const handleAddCustomer = (newCustomer: Customer) => {
-    setCustomers((previousCustomers) => [newCustomer, ...previousCustomers]);
-
-    setShowAddForm(false);
-  };
-
   // Filter customers by search term and membership status
-  const filteredCustomers = customers.filter((customer) => {
+  const filteredCustomers = mockCustomers.filter((customer) => {
     const normalizedSearchTerm = appliedSearchTerm.trim().toLowerCase();
 
     const matchesSearch =
@@ -84,16 +73,13 @@ export default function CustomersPage() {
           <h1>Customers</h1>
           <p>Manage your customer database and membership information.</p>
         </div>
-        <button type="button" onClick={() => setShowAddForm(true)}>
-          + Add Customer
-        </button>
       </header>
 
       {/* customer summary */}
       <section className="customers-summary" aria-label="Custemer Summary">
         <div className="customer-stat-card">
           <span className="stat-label">Total </span>
-          <span className="stat-value">{customers.length} </span>
+          <span className="stat-value">{mockCustomers.length} </span>
           <span className="stat-description"> Custemers in the database</span>
         </div>
       </section>
@@ -136,17 +122,12 @@ export default function CustomersPage() {
       {/* customer list */}
       <section className="customers-list-section" aria-label="Customer list">
         <p className="customers-results-count">
-          Showing {filteredCustomers.length} of {customers.length} customers
+          Showing {filteredCustomers.length} of {mockCustomers.length} customers
         </p>
         {selectedCustomer ? (
           <CustomerDetails
             customer={selectedCustomer}
             onBack={handleBackToList}
-          />
-        ) : showAddForm ? (
-          <AddCustomerForm
-            onAddCustomer={handleAddCustomer}
-            onCancel={() => setShowAddForm(false)}
           />
         ) : (
           <CustomerList
