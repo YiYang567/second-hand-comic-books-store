@@ -2,9 +2,13 @@ import type { Customer } from "../types/types";
 
 type CustomerDetailsProps = {
   customer: Customer;
+  onBack: () => void;
 };
 
-export default function CustomerDetails({ customer }: CustomerDetailsProps) {
+export default function CustomerDetails({
+  customer,
+  onBack,
+}: CustomerDetailsProps) {
   return (
     <section className="customer-details" aria-label="Customer details">
       <header className="customer-details-header">
@@ -19,6 +23,9 @@ export default function CustomerDetails({ customer }: CustomerDetailsProps) {
             {customer.isMember ? "Member" : "Regular"}
           </span>
         </div>
+        <button type="button" onClick={onBack}>
+          Back to Customers
+        </button>
       </header>
 
       <div className="customer-details-content">
