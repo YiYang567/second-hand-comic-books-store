@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import CustomerList from "../components/CustomerList";
+import CustomerDetails from "../components/CustomerDetails";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
 
@@ -31,10 +32,21 @@ export default function CustomersPage() {
   const [membershipFilter, setMembershipFilter] =
     useState<MembershipFilter>("all");
 
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
+    null,
+  );
+
   // Apply search when the form is submitted
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAppliedSearchTerm(searchInput.trim());
+  };
+  const handleViewDetails = (customer: Customer) => {
+    setSelectedCustomer(customer);
+  };
+
+  const handleBackToList = () => {
+    setSelectedCustomer(null);
   };
 
   // Filter customers by search term and membership status
@@ -112,7 +124,17 @@ export default function CustomersPage() {
         <p className="customers-results-count">
           Showing {filteredCustomers.length} of {mockCustomers.length} customers
         </p>
-        <CustomerList customers={filteredCustomers} />
+        {selectedCustomer ? (
+          <CustomerDetails
+            customer={selectedCustomer}
+            onBack={handleBackToList}
+          />
+        ) : (
+          <CustomerList
+            customers={filteredCustomers}
+            onViewDetails={handleViewDetails}
+          />
+        )}
       </section>
     </main>
   );
