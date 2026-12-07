@@ -339,3 +339,56 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Add Customer Form */
+
+.customer-form-section {
+  width: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.customer-form-section h2 {
+  margin-top: 0;
+  color: var(--text-h);
+}
+
+.customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 600px;
+}
+
+.customer-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.customer-form-field label {
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.customer-form-field input,
+.customer-form-field select {
+  width: 100%;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.customer-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
