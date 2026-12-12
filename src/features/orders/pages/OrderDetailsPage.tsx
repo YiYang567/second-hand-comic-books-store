@@ -1,13 +1,17 @@
+
 import { useNavigate, useParams } from "react-router-dom";
-import { mockOrders } from "../data/mockOrders";
+import { useOrders } from "../../../context/OrderContext";
 import Button from "../../../components/common/Button";
 import "../../../styles/CommonStyles.css";
+import type { OrderStatus } from "../types";
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
   const navigate = useNavigate();
 
-  const order = mockOrders.find((item) => item.id === orderId);
+  const { orders, updateOrderStatus } = useOrders();
+
+  const order = orders.find((item) => item.id === orderId);
 
   if (!order) {
     return (
@@ -40,15 +44,46 @@ export default function OrderDetailsPage() {
         <div className="order-details-card">
           <h2>Order Information</h2>
 
-          <p><strong>Order ID:</strong> {order.id}</p>
-          <p><strong>Order Date:</strong> {order.orderDate}</p>
-          <p><strong>Status:</strong> {order.status}</p>
+          <p>
+            <strong>Order ID:</strong> {order.id}
+          </p>
+
+          <p>
+            <strong>Order Date:</strong> {order.orderDate}
+          </p>
+
+          <p>
+            <strong>Current Status:</strong> {order.status}
+          </p>
+
+          <div className="order-status-update">
+            <label htmlFor="order-status">Update Status</label>
+
+            <select
+              id="order-status"
+              value={order.status}
+              onChange={(event) =>
+                updateOrderStatus(
+                  order.id,
+                  event.target.value as OrderStatus
+                )
+              }
+            >
+              <option value="New">New</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
         </div>
 
         <div className="order-details-card">
           <h2>Customer Information</h2>
 
-          <p><strong>Customer ID:</strong> {order.customerId}</p>
+          <p>
+            <strong>Customer ID:</strong> {order.customerId}
+          </p>
+
           <p className="order-details-note">
             Additional customer information is not available in the
             current order data.

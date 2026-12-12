@@ -1,11 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import Button from "../../../components/common/Button";
 import OrderList from "../components/OrderList";
-import { mockOrders } from "../data/mockOrders";
+import { useOrders } from "../../../context/OrderContext";
 import "../../../styles/CommonStyles.css";
 
 export default function OrdersPage() {
   const navigate = useNavigate();
+  const { orders } = useOrders();
 
   return (
     <main className="orders-page">
@@ -22,7 +23,7 @@ export default function OrdersPage() {
         </Button>
       </div>
 
-      <OrderList orders={mockOrders} />
+      <OrderList orders={orders} />
     </main>
   );
 }
