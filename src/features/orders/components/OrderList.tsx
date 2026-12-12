@@ -44,7 +44,13 @@ export default function OrderList({ orders }: OrderListProps) {
               <td>{order.orderDate}</td>
               <td>{order.items.length}</td>
               <td>€{order.totalPrice.toFixed(2)}</td>
-              <td>{order.status}</td>
+              <td>
+                <span
+                  className={`order-status order-status-${order.status.toLowerCase()}`}
+                >
+                  {order.status}
+                </span>
+              </td>
             </tr>
           ))}
         </tbody>

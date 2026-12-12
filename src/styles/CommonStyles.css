@@ -224,3 +224,66 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Order Status Badges */
+
+.order-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.order-status-new {
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+
+.order-status-processing {
+  color: #92400e;
+  background-color: #fef3c7;
+}
+
+.order-status-completed {
+  color: #067647;
+  background-color: #d1fadf;
+}
+
+.order-status-cancelled {
+  color: #b42318;
+  background-color: #fee4e2;
+}
+
+/* Order Status Update */
+
+.order-status-update {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  max-width: 280px;
+}
+
+.order-status-update label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.order-status-update select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: white;
+  color: #333333;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.order-status-update select:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
