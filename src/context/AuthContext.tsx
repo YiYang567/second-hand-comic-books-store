@@ -8,6 +8,8 @@ type AuthContextType = {
     loading: boolean;
     login: (email: string, password: string) => Promise<{ error: string | null }>;
     logout: () => Promise<void>;
+    refreshUser: () => Promise<void>;
+    setUserFromUpdate: (updatedUser: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -73,6 +75,20 @@ export function AuthProvider( {
         await authService.logout();
     };
 
+    const refreshUser = async () => {
+        const { data, error } = await supabase.auth.getUser();
+
+        if (error) {
+            throw error;
+        }
+
+        setUser(data.user);
+    };
+
+    const setUserFromUpdate = (updatedUser: User) => {
+        setUser(updatedUser);
+    };
+
 
     return (
         <AuthContext.Provider value={{ 
@@ -80,6 +96,8 @@ export function AuthProvider( {
             loading,
             login,
             logout,
+            refreshUser,
+            setUserFromUpdate,
         }}
         >
             {children}

@@ -90,9 +90,16 @@ const Header = ({ onMenuClick }: HeaderProps) => {
           aria-label="Open profile"
         >
           <div className="user-avatar">
-            {user?.email
-              ? user.email.charAt(0).toUpperCase()
-              : <UserRound size={20} />}
+            {typeof user?.user_metadata?.avatar_url === "string" ? (
+              <img
+                src={user.user_metadata.avatar_url}
+                alt=""
+              />
+            ) : user?.email ? (
+              user.email.charAt(0).toUpperCase()
+            ) : (
+              <UserRound size={20} />
+            )}
           </div>
 
           <div className="user-details">

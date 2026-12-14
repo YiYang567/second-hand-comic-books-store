@@ -8,6 +8,7 @@ import OrderDetailsPage from "../features/orders/pages/OrderDetailsPage";
 import ComicBooksPage from "../features/comics/pages/ComicBooksPage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
+import ProfilePage from "../features/profile/pages/ProfilePage";
 import ProtectedRoute from "./ProtectedRoute";
 
 
@@ -27,6 +28,7 @@ export default function AppRoutes() {
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/create" element={<CreateOrderPage />} />
             <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>
 
