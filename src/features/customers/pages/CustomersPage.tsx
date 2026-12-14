@@ -4,6 +4,7 @@ import CustomerDetails from "../components/CustomerDetails";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
 import AddCustomerForm from "../components/AddCustomerForm";
+import EditCustomerForm from "../components/EditCustomerForm";
 
 const mockCustomers: Customer[] = [
   {
@@ -41,6 +42,10 @@ export default function CustomersPage() {
 
   const [showAddForm, setShowAddForm] = useState(false);
 
+  const [editingCustomer, setEditingCustomer] =
+  useState<Customer | null>(null);
+
+
   // Apply search when the form is submitted
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -59,6 +64,40 @@ export default function CustomersPage() {
 
     setShowAddForm(false);
   };
+  const handleEditCustomer = (customer: Customer) => {
+  setEditingCustomer(customer);
+};
+
+const handleUpdateCustomer = (updatedCustomer: Customer) => {
+  setCustomers((previousCustomers) =>
+    previousCustomers.map((customer) =>
+      customer.id === updatedCustomer.id
+        ? updatedCustomer
+        : customer
+    )
+  );
+
+  setEditingCustomer(null);
+};
+
+
+const handleDeleteCustomer = (customer: Customer) => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${customer.name}?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  setCustomers((previousCustomers) =>
+    previousCustomers.filter(
+      (existingCustomer) => existingCustomer.id !== customer.id
+    )
+  );
+};
+
+  
 
   // Filter customers by search term and membership status
   const filteredCustomers = customers.filter((customer) => {
@@ -143,6 +182,13 @@ export default function CustomersPage() {
             customer={selectedCustomer}
             onBack={handleBackToList}
           />
+        ) : editingCustomer ? (
+          <EditCustomerForm
+          customer={editingCustomer}
+          onUpdateCustomer={handleUpdateCustomer}
+          onCancel={() => setEditingCustomer(null)}
+        />
+
         ) : showAddForm ? (
           <AddCustomerForm
             onAddCustomer={handleAddCustomer}
@@ -150,9 +196,12 @@ export default function CustomersPage() {
           />
         ) : (
           <CustomerList
-            customers={filteredCustomers}
-            onViewDetails={handleViewDetails}
-          />
+           customers={filteredCustomers}
+           onViewDetails={handleViewDetails}
+           onEditCustomer={handleEditCustomer}
+           onDeleteCustomer={handleDeleteCustomer}
+           />
+          
         )}
       </section>
     </main>
