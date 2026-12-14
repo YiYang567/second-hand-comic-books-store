@@ -6,6 +6,7 @@ import OrdersPage from "../features/orders/pages/OrdersPage";
 import CreateOrderPage from "../features/orders/pages/CreateOrderPage";
 import OrderDetailsPage from "../features/orders/pages/OrderDetailsPage";
 import ComicBooksPage from "../features/comics/pages/ComicBooksPage";
+import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -20,7 +21,7 @@ export default function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route path="/dashboard" element={<CustomersPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/comics" element={<ComicBooksPage />} />
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/orders" element={<OrdersPage />} />
