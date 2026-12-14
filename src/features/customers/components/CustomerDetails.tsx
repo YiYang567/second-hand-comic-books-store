@@ -1,4 +1,6 @@
 import type { Customer } from "../types/types";
+import CustomerOrderHistory from "./CustomerOrderHistory";
+
 
 type CustomerDetailsProps = {
   customer: Customer;
@@ -57,6 +59,7 @@ export default function CustomerDetails({
             {customer.isMember ? "Member" : "Regular Customer"}
           </span>
         </div>
+        <CustomerOrderHistory customer={customer} />
       </div>
     </section>
   );
