@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Comic } from "../types";
-import { mockComics } from "../mockComics";
+import {
+  getComics,
+  addComic,
+  updateComic,
+  deleteComic,
+} from "../services/comicService";
 import ComicList from "../components/ComicList";
 import ComicForm from "../components/ComicForm";
 import ComicDeleteDialog from "../components/ComicDeleteDialog";
 import ComicDetails from "../components/ComicDetails";
 
-
 function ComicBooksPage() {
-  const [comics, setComics] = useState<Comic[]>(mockComics);
+  const [comics, setComics] = useState<Comic[]>([]);
 
   const [showForm, setShowForm] = useState(false);
   const [editingComic, setEditingComic] = useState<Comic | null>(null);
@@ -19,6 +23,32 @@ function ComicBooksPage() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedPublisher, setSelectedPublisher] = useState("");
   const [selectedCondition, setSelectedCondition] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Load comics from Supabase when the page opens
+  useEffect(() => {
+    async function loadComics() {
+      try {
+        setLoading(true);
+        setErrorMessage("");
+
+        const data = await getComics();
+        setComics(data);
+      } catch (error) {
+        console.error("Error loading comics:", error);
+        setErrorMessage(
+          error instanceof Error ? error.message : "Failed to load comics.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    void loadComics();
+  }, []);
 
   const filteredComics = comics.filter((comic) => {
     const search = searchTerm.toLowerCase();
@@ -41,38 +71,81 @@ function ComicBooksPage() {
     );
   });
 
-  function handleAddComic(newComic: Omit<Comic, "id">) {
-    const comic: Comic = {
-      ...newComic,
-      id: Math.max(0, ...comics.map((item) => item.id)) + 1,
-    };
+  async function handleAddComic(newComic: Omit<Comic, "id">) {
+    try {
+      setSaving(true);
+      setErrorMessage("");
 
-    setComics((previous) => [...previous, comic]);
-    setShowForm(false);
+      const savedComic = await addComic(newComic);
+
+      setComics((previous) => [...previous, savedComic]);
+      setShowForm(false);
+    } catch (error) {
+      console.error("Error adding comic:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to add comic.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleEditComic(updatedComic: Omit<Comic, "id">) {
+  async function handleEditComic(updatedComic: Omit<Comic, "id">) {
     if (!editingComic) return;
 
-    setComics((previous) =>
-      previous.map((comic) =>
-        comic.id === editingComic.id
-          ? { ...updatedComic, id: editingComic.id }
-          : comic,
-      ),
-    );
+    try {
+      setSaving(true);
+      setErrorMessage("");
 
-    setEditingComic(null);
+      const savedComic = await updateComic(editingComic.id, updatedComic);
+
+      setComics((previous) =>
+        previous.map((comic) =>
+          comic.id === savedComic.id ? savedComic : comic,
+        ),
+      );
+
+      if (selectedComic?.id === savedComic.id) {
+        setSelectedComic(savedComic);
+      }
+
+      setEditingComic(null);
+    } catch (error) {
+      console.error("Error updating comic:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to update comic.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleDeleteComic() {
+  async function handleDeleteComic() {
     if (!deletingComic) return;
 
-    setComics((previous) =>
-      previous.filter((comic) => comic.id !== deletingComic.id),
-    );
+    try {
+      setSaving(true);
+      setErrorMessage("");
 
-    setDeletingComic(null);
+      await deleteComic(deletingComic.id);
+
+      setComics((previous) =>
+        previous.filter((comic) => comic.id !== deletingComic.id),
+      );
+
+      if (selectedComic?.id === deletingComic.id) {
+        setSelectedComic(null);
+      }
+
+      setDeletingComic(null);
+    } catch (error) {
+      console.error("Error deleting comic:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to delete comic.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleCancelForm() {
@@ -85,12 +158,19 @@ function ComicBooksPage() {
       <h2>Comic Books</h2>
       <p>Manage your second-hand comic book catalogue.</p>
 
+      {errorMessage && (
+        <p role="alert" className="error-message">
+          Error: {errorMessage}
+        </p>
+      )}
+
       <button
         type="button"
         onClick={() => {
           setEditingComic(null);
           setShowForm(true);
         }}
+        disabled={saving}
       >
         Add Comic
       </button>
@@ -107,6 +187,8 @@ function ComicBooksPage() {
           onCancel={handleCancelForm}
         />
       )}
+
+      {saving && <p>Saving changes...</p>}
 
       <div className="comic-search">
         <input
@@ -153,23 +235,29 @@ function ComicBooksPage() {
         </select>
       </div>
 
-      <p>Showing {filteredComics.length} comic book(s)</p>
+      {loading ? (
+        <p>Loading comics...</p>
+      ) : (
+        <>
+          <p>Showing {filteredComics.length} comic book(s)</p>
 
-      <ComicList
-        comics={filteredComics}
-        onEdit={(comic) => {
-          setShowForm(false);
-          setSelectedComic(null);
-          setEditingComic(comic);
-        }}
-        onDelete={(comic) => {
-          setSelectedComic(null);
-          setDeletingComic(comic);
-        }}
-        onDetails={(comic) => {
-          setSelectedComic(comic);
-        }}
-      />
+          <ComicList
+            comics={filteredComics}
+            onEdit={(comic) => {
+              setShowForm(false);
+              setSelectedComic(null);
+              setEditingComic(comic);
+            }}
+            onDelete={(comic) => {
+              setSelectedComic(null);
+              setDeletingComic(comic);
+            }}
+            onDetails={(comic) => {
+              setSelectedComic(comic);
+            }}
+          />
+        </>
+      )}
 
       {selectedComic && (
         <ComicDetails

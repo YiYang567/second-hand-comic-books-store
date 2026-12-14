@@ -9,26 +9,40 @@ interface ComicCardProps {
 
 function ComicCard({ comic, onEdit, onDelete, onDetails }: ComicCardProps) {
   return (
-    <div className="comic-card">
-      {comic.image && (
-        <img src={comic.image} alt={comic.title} className="comic-card-image" />
-      )}
+    <tr className="comic-table-row">
+      <td className="comic-title-cell">
+        <strong>{comic.title}</strong>
+      </td>
 
-      <div className="comic-card-content">
-        <h3>{comic.title}</h3>
-        <p>Author: {comic.author}</p>
-        <p>Publisher: {comic.publisher}</p>
-        <p>Category: {comic.category}</p>
-        <p>Condition: {comic.condition}</p>
-        <p className="comic-card-price">Price: EUR {comic.price.toFixed(2)}</p>
-        <p>{comic.description}</p>
+      <td>{comic.author}</td>
 
+      <td>{comic.publisher}</td>
+
+      <td>
+        <span className="comic-category-badge">{comic.category}</span>
+      </td>
+
+      <td>{comic.publication_year ?? "—"}</td>
+
+      <td>{comic.condition}</td>
+
+      <td className="comic-card-price">€{comic.price.toFixed(2)}</td>
+
+      <td>
         <div className="comic-card-actions">
-          <button type="button" onClick={() => onDetails(comic)}>
+          <button
+            type="button"
+            className="comic-details-button"
+            onClick={() => onDetails(comic)}
+          >
             View Details
           </button>
 
-          <button type="button" onClick={() => onEdit(comic)}>
+          <button
+            type="button"
+            className="comic-edit-button"
+            onClick={() => onEdit(comic)}
+          >
             Edit
           </button>
 
@@ -40,8 +54,8 @@ function ComicCard({ comic, onEdit, onDelete, onDetails }: ComicCardProps) {
             Delete
           </button>
         </div>
-      </div>
-    </div>
+      </td>
+    </tr>
   );
 }
 

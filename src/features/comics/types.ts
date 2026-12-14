@@ -1,4 +1,3 @@
-
 export interface Comic {
   id: number;
   title: string;
@@ -8,5 +7,6 @@ export interface Comic {
   condition: string;
   price: number;
   description: string;
+  publication_year?: number | null;
   image?: string;
 }
