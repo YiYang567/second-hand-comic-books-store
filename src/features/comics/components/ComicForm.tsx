@@ -12,6 +12,8 @@ type FormData = Omit<Comic, "id" | "image">;
 type FormField = keyof FormData;
 
 function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
+  const currentYear = 2026;
+
   const [formData, setFormData] = useState<FormData>({
     title: initialComic?.title ?? "",
     author: initialComic?.author ?? "",
@@ -19,6 +21,7 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
     category: initialComic?.category ?? "",
     condition: initialComic?.condition ?? "",
     price: initialComic?.price ?? 0,
+    publication_year: initialComic?.publication_year ?? currentYear,
     description: initialComic?.description ?? "",
   });
 
@@ -32,7 +35,10 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
 
     setFormData((previous) => ({
       ...previous,
-      [field]: field === "price" ? Number(value) : value,
+      [field]:
+        field === "price" || field === "publication_year"
+          ? Number(value)
+          : value,
     }));
   }
 
@@ -105,10 +111,27 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
             required
           >
             <option value="">Select Condition</option>
-            <option value="Very Good">Very Good</option>
+            <option value="New">New</option>
+            <option value="Like New">Like New</option>
             <option value="Good">Good</option>
             <option value="Fair">Fair</option>
+            <option value="Poor">Poor</option>
           </select>
+        </div>
+
+        <div className="comic-form-field">
+          <label htmlFor="publication_year">Publication Year</label>
+          <input
+            id="publication_year"
+            name="publication_year"
+            type="number"
+            min="1900"
+            max={currentYear}
+            step="1"
+            value={formData.publication_year ?? ""}
+            onChange={handleChange}
+            required
+          />
         </div>
 
         <div className="comic-form-field">
@@ -141,6 +164,7 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
         <button type="submit">
           {initialComic ? "Update Comic" : "Save Comic"}
         </button>
+
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
