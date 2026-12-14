@@ -1,26 +1,15 @@
-import { useState, type FormEvent } from "react";
+import { useEffect,useState, type FormEvent } from "react";
 import CustomerList from "../components/CustomerList";
 import CustomerDetails from "../components/CustomerDetails";
 import type { Customer } from "../types/types";
 import "../styles/customers.css";
 import AddCustomerForm from "../components/AddCustomerForm";
 import EditCustomerForm from "../components/EditCustomerForm";
+import { supabase } from "../../../lib/supabaseClient";
 
-const mockCustomers: Customer[] = [
-  {
-    id: "customer-1",
-    name: "Anna Example",
-    email: "anna@example.com",
-    phone: "0401234567",
-    isMember: true,
-  },
-  {
-    id: "customer-2",
-    name: "Mikko Example",
-    email: "mikko@example.com",
-    isMember: false,
-  },
-];
+
+
+
 
 // Membership filter options
 type MembershipFilter = "all" | "member" | "regular";
@@ -38,7 +27,32 @@ export default function CustomersPage() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
   );
-  const [customers, setCustomers] = useState<Customer[]>(mockCustomers);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+  const fetchCustomers = async () => {
+    const { data, error } = await supabase
+      .from("customers")
+      .select("*");
+
+    if (error) {
+      console.error("Error fetching customers:", error);
+      return;
+    }
+
+    const mappedCustomers: Customer[] = (data ?? []).map((customer) => ({
+      id: String(customer.id),
+      name: customer.name,
+      email: customer.email,
+      phone: customer.phone,
+      isMember: customer.membership,
+    }));
+
+    setCustomers(mappedCustomers);
+  };
+
+  fetchCustomers();
+}, []);
 
   const [showAddForm, setShowAddForm] = useState(false);
 
@@ -59,29 +73,99 @@ export default function CustomersPage() {
     setSelectedCustomer(null);
   };
 
-  const handleAddCustomer = (newCustomer: Customer) => {
-    setCustomers((previousCustomers) => [newCustomer, ...previousCustomers]);
+  const handleAddCustomer = async (newCustomer: Customer) => {
+  const { data, error } = await supabase
+    .from("customers")
+    .insert({
+      name: newCustomer.name,
+      email: newCustomer.email,
+      phone: newCustomer.phone ?? null,
+      membership: newCustomer.isMember,
+    })
+    .select()
+    .single();
 
-    setShowAddForm(false);
+  if (error) {
+    console.error("Error adding customer:", error);
+    window.alert(`Failed to add customer: ${error.message}`);
+    return;
+  }
+
+  const savedCustomer: Customer = {
+    id: String(data.id),
+    name: data.name,
+    email: data.email,
+    phone: data.phone ?? undefined,
+    isMember: data.membership,
   };
+
+  setCustomers((previousCustomers) => [
+    savedCustomer,
+    ...previousCustomers,
+  ]);
+
+  setShowAddForm(false);
+};
+
+
+
   const handleEditCustomer = (customer: Customer) => {
   setEditingCustomer(customer);
 };
 
-const handleUpdateCustomer = (updatedCustomer: Customer) => {
+const handleUpdateCustomer = async (updatedCustomer: Customer) => {
+  const customerId = Number(updatedCustomer.id);
+
+  if (!Number.isFinite(customerId)) {
+    window.alert("Invalid customer ID.");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("customers")
+    .update({
+      name: updatedCustomer.name,
+      email: updatedCustomer.email,
+      phone: updatedCustomer.phone ?? null,
+      membership: updatedCustomer.isMember,
+    })
+    .eq("id", customerId)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Error updating customer:", error);
+    window.alert(`Failed to update customer: ${error.message}`);
+    return;
+  }
+
+  const savedCustomer: Customer = {
+    id: String(data.id),
+    name: data.name,
+    email: data.email,
+    phone: data.phone ?? undefined,
+    isMember: data.membership,
+  };
+
   setCustomers((previousCustomers) =>
     previousCustomers.map((customer) =>
-      customer.id === updatedCustomer.id
-        ? updatedCustomer
+      customer.id === savedCustomer.id
+        ? savedCustomer
         : customer
     )
+  );
+
+  setSelectedCustomer((previousCustomer) =>
+    previousCustomer?.id === savedCustomer.id
+      ? savedCustomer
+      : previousCustomer
   );
 
   setEditingCustomer(null);
 };
 
 
-const handleDeleteCustomer = (customer: Customer) => {
+const handleDeleteCustomer = async (customer: Customer) => {
   const confirmed = window.confirm(
     `Are you sure you want to delete ${customer.name}?`
   );
@@ -90,10 +174,45 @@ const handleDeleteCustomer = (customer: Customer) => {
     return;
   }
 
+  const customerId = Number(customer.id);
+
+  if (!Number.isFinite(customerId)) {
+    window.alert("Invalid customer ID.");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("customers")
+    .delete()
+    .eq("id", customerId)
+    .select("id");
+
+  console.log("Delete result:", data);
+  console.log("Delete error:", error);
+
+  if (error) {
+    console.error("Error deleting customer:", error);
+    window.alert(`Failed to delete customer: ${error.message}`);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    window.alert(
+      "No customer was deleted. Please check the customer ID and database permissions."
+    );
+    return;
+  }
+
   setCustomers((previousCustomers) =>
     previousCustomers.filter(
       (existingCustomer) => existingCustomer.id !== customer.id
     )
+  );
+
+  setSelectedCustomer((previousCustomer) =>
+    previousCustomer?.id === customer.id
+      ? null
+      : previousCustomer
   );
 };
 
