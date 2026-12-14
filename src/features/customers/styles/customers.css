@@ -392,3 +392,62 @@
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+.customer-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.customer-actions button {
+  white-space: nowrap;
+}
+
+/* Customer action buttons */
+.customer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Shared button style */
+.customer-actions button {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* View Details - Blue */
+.customer-actions .btn-view {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.customer-actions .btn-view:hover {
+  background-color: #bae6fd;
+}
+
+/* Edit - Yellow */
+.customer-actions .btn-edit {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.customer-actions .btn-edit:hover {
+  background-color: #fde68a;
+}
+
+/* Delete - Red */
+.customer-actions .btn-delete {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.customer-actions .btn-delete:hover {
+  background-color: #fecaca;
+}

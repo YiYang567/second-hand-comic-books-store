@@ -1,20 +1,24 @@
+
 import type { Customer } from "../types/types";
 
 type CustomerListProps = {
   customers: Customer[];
   onViewDetails: (customer: Customer) => void;
+  onEditCustomer: (customer: Customer) => void;
+  onDeleteCustomer: (customer: Customer) => void;
 };
 
 export default function CustomerList({
   customers,
   onViewDetails,
+  onEditCustomer,
+  onDeleteCustomer,
 }: CustomerListProps) {
   if (customers.length === 0) {
     return <p>No customers found.</p>;
   }
 
   return (
-    //<div className="customer-table-container">//
     <table>
       <caption>Customer list</caption>
 
@@ -36,9 +40,31 @@ export default function CustomerList({
             <td>{customer.phone || "—"}</td>
             <td>{customer.isMember ? "Member" : "Regular"}</td>
             <td>
-              <button type="button" onClick={() => onViewDetails(customer)}>
-                View Details
-              </button>
+              <div className="customer-actions">
+                <button
+                  type="button"
+                  className="btn-view"
+                  onClick={() => onViewDetails(customer)}
+                >
+                  View Details
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-edit"
+                  onClick={() => onEditCustomer(customer)}
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-delete"
+                  onClick={() => onDeleteCustomer(customer)}
+                >
+                  Delete
+                </button>
+              </div>
             </td>
           </tr>
         ))}
@@ -46,3 +72,4 @@ export default function CustomerList({
     </table>
   );
 }
+
