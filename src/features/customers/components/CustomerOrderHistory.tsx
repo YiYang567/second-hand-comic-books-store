@@ -20,49 +20,55 @@ export default function CustomerOrderHistory({
 
   return (
     <section
-      className="customer-order-history"
-      aria-label="Customer order history"
-    >
-      <h2>Order History</h2>
+  className="customer-order-history customer-info-card"
+  aria-label="Customer order history"
+>
+  <h2>Order History</h2>
 
-      {customerOrders.length === 0 ? (
-        <p>No order history found.</p>
-      ) : (
-        <div className="orders-table-container">
-          <table className="orders-table">
-            <caption>Orders placed by {customer.name}</caption>
+  {customerOrders.length === 0 ? (
+    <p className="customer-info-value">
+      No order history found.
+    </p>
+  ) : (
+    <div className="customer-orders-list">
+      {customerOrders.map((order) => (
+        <div className="customer-order-card" key={order.id}>
+          <div className="customer-order-info">
+            <div>
+              <span className="customer-info-label">Order ID</span>
+              <p className="customer-info-value">{order.id}</p>
+            </div>
 
-            <thead>
-              <tr>
-                <th scope="col">Order ID</th>
-                <th scope="col">Order Date</th>
-                <th scope="col">Total Amount</th>
-                <th scope="col">Status</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
+            <div>
+              <span className="customer-info-label">Order Date</span>
+              <p className="customer-info-value">{order.orderDate}</p>
+            </div>
 
-            <tbody>
-              {customerOrders.map((order) => (
-                <tr key={order.id}>
-                  <td>{order.id}</td>
-                  <td>{order.orderDate}</td>
-                  <td>€{order.totalPrice.toFixed(2)}</td>
-                  <td>{order.status}</td>
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/orders/${order.id}`)}
-                    >
-                      View Order
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <div>
+              <span className="customer-info-label">Total Amount</span>
+              <p className="customer-info-value">
+                €{order.totalPrice.toFixed(2)}
+              </p>
+            </div>
+
+            <div>
+              <span className="customer-info-label">Status</span>
+              <p className="customer-info-value">{order.status}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn-view"
+            onClick={() => navigate(`/orders/${order.id}`)}
+          >
+            View Order
+          </button>
         </div>
-      )}
-    </section>
+      ))}
+    </div>
+  )}
+</section>
+    
   );
 }
