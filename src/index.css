@@ -62,6 +62,24 @@
   color: #d1d5db;
 }
 
+:root[data-theme="dark"] .comic-form h3,
+:root[data-theme="dark"] .comic-form-field label {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .comic-form-field input,
+:root[data-theme="dark"] .comic-form-field select,
+:root[data-theme="dark"] .comic-form-field textarea {
+  background: #ffffff;
+  color: #000000;
+  border-color: #d1d5db;
+}
+
+:root[data-theme="dark"] .comic-form-field input::placeholder,
+:root[data-theme="dark"] .comic-form-field textarea::placeholder {
+  color: #6b7280;
+}
+
 :root[data-theme="dark"] .stat-card,
 :root[data-theme="dark"] .inventory-chart,
 :root[data-theme="dark"] .recent-orders,
