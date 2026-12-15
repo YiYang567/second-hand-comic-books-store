@@ -1,15 +1,49 @@
-
 import { useNavigate, useParams } from "react-router-dom";
-import { useOrders } from "../../../context/OrderContext";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Button from "../../../components/common/Button";
+import { useOrdersQuery, orderKeys } from "../hooks/useOrders";
+import { orderService } from "../services/orderService";
 import "../../../styles/CommonStyles.css";
 import type { OrderStatus } from "../types";
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  const { orders, updateOrderStatus } = useOrders();
+  const { data: orders = [], isLoading, error } = useOrdersQuery();
+
+  const statusMutation = useMutation({
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: OrderStatus;
+    }) => orderService.updateOrderStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <main className="orders-page">
+        <p>Loading order details...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="orders-page">
+        <p role="alert">Unable to load order details: {error.message}</p>
+        <Button onClick={() => navigate("/orders")}>
+          Back to Orders
+        </Button>
+      </main>
+    );
+  }
 
   const order = orders.find((item) => item.id === orderId);
 
@@ -62,11 +96,12 @@ export default function OrderDetailsPage() {
             <select
               id="order-status"
               value={order.status}
+              disabled={statusMutation.isPending}
               onChange={(event) =>
-                updateOrderStatus(
-                  order.id,
-                  event.target.value as OrderStatus
-                )
+                statusMutation.mutate({
+                  id: order.id,
+                  status: event.target.value as OrderStatus,
+                })
               }
             >
               <option value="New">New</option>
@@ -74,6 +109,14 @@ export default function OrderDetailsPage() {
               <option value="Completed">Completed</option>
               <option value="Cancelled">Cancelled</option>
             </select>
+
+            {statusMutation.isPending && <p>Updating status...</p>}
+
+            {statusMutation.isError && (
+              <p role="alert">
+                Unable to update status: {statusMutation.error.message}
+              </p>
+            )}
           </div>
         </div>
 

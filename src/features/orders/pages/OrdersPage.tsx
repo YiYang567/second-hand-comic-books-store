@@ -1,12 +1,24 @@
 import { useNavigate } from "react-router-dom";
 import Button from "../../../components/common/Button";
 import OrderList from "../components/OrderList";
-import { useOrders } from "../../../context/OrderContext";
+import { useOrdersQuery } from "../hooks/useOrders";
 import "../../../styles/CommonStyles.css";
 
 export default function OrdersPage() {
   const navigate = useNavigate();
-  const { orders } = useOrders();
+  const { data: orders = [], isLoading, error } = useOrdersQuery();
+
+  if (isLoading) {
+    return <main className="orders-page"><p>Loading orders...</p></main>;
+  }
+
+  if (error) {
+    return (
+      <main className="orders-page">
+        <p role="alert">Unable to load orders: {error.message}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="orders-page">
