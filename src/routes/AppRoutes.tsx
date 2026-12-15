@@ -9,11 +9,15 @@ import ComicBooksPage from "../features/comics/pages/ComicBooksPage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ProfilePage from "../features/profile/pages/ProfilePage";
+import SettingsPage from "../features/settings/pages/SettingsPage";
 import ProtectedRoute from "./ProtectedRoute";
+import { useTheme } from "../features/settings/hooks/useTheme";
 
 
 
 export default function AppRoutes() {
+  useTheme();
+
   return (
     <BrowserRouter>
       <Routes>
@@ -29,6 +33,7 @@ export default function AppRoutes() {
             <Route path="/orders/create" element={<CreateOrderPage />} />
             <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
 

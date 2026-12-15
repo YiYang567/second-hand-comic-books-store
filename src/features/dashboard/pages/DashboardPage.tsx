@@ -40,17 +40,37 @@ const quickActions: QuickAction[] = [
 
 
 const Dashboard = () => {
-  const { data: dashboardData, isLoading, isError, error } = useDashboard();
+  const {
+    data: dashboardData,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useDashboard();
 
   if (isLoading) {
-    return <p>Loading dashboard...</p>;
+    return (
+      <div className="dashboard-loading" role="status">
+        <span className="dashboard-spinner" aria-hidden="true" />
+        <p>Loading dashboard...</p>
+      </div>
+    );
   }
 
   if (isError) {
     return (
-      <p role="alert">
-        Unable to load dashboard: {error.message}
-      </p>
+      <div className="dashboard-error" role="alert">
+        <p>
+          Unable to load dashboard:{" "}
+          {error instanceof Error
+            ? error.message
+            : "An unexpected error occurred."}
+        </p>
+        <button type="button" onClick={() => void refetch()}>
+          Try Again
+        </button>
+      </div>
     );
   }
 
@@ -97,7 +117,22 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="dashboard">    
+    <div className="dashboard">
+      <div className="dashboard-heading">
+        
+        {isFetching && <p>Refreshing dashboard...</p>}
+      </div>
+
+      {dashboardData.statistics.totalComics === 0 &&
+        dashboardData.statistics.totalCustomers === 0 &&
+        dashboardData.statistics.totalOrders === 0 &&
+        dashboardData.inventory.length === 0 &&
+        dashboardData.recentOrders.length === 0 && (
+          <div className="dashboard-empty-state">
+            <h2>No store data yet</h2>
+            <p>Add comics, customers, or orders to see dashboard insights.</p>
+          </div>
+        )}
 
       <section className="dashboard-section">
 

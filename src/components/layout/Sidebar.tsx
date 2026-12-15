@@ -7,6 +7,7 @@ import {
   Users,
   ShoppingCart,
   UserRound,
+  Settings,
 } from "lucide-react";
 import "../../styles/Sidebar.css";
 
@@ -40,6 +41,11 @@ const navigationItems = [
     name: "Profile",
     path: "/profile",
     icon: UserRound,
+  },
+  {
+    name: "Settings",
+    path: "/settings",
+    icon: Settings,
   },
 ];
 

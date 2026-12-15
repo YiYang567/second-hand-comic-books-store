@@ -41,6 +41,7 @@ const Header = ({ onMenuClick }: HeaderProps) => {
     "/customers": "Customers",
     "/orders": "Orders",
     "/profile": "My Profile",
+    "/settings": "Settings",
   };
 
   const currentPage =
