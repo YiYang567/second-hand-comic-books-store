@@ -10,6 +10,7 @@ const StatCard = ({
   description,
   icon,
   iconBackground,
+  iconColor,
 }: StatCardProps) => {
   const Icon = icon;
 
@@ -25,7 +26,7 @@ const StatCard = ({
         </div>
 
         <div
-          className={`stat-icon icon-${iconBackground}`}
+          className={`stat-icon icon-${iconBackground} icon-${iconColor}`}
           aria-hidden="true"
         >
           <Icon size={22} strokeWidth={1.8} aria-hidden="true" />

@@ -8,6 +8,52 @@ import type {
 } from "../type";
 import { dashboardDataSchema } from "../type";
 
+function toError(error: unknown, fallback: string): Error {
+  if (error instanceof Error) return error;
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return new Error(error.message);
+  }
+  return new Error(fallback);
+}
+
+function getStockQuantity(comic: Record<string, unknown>): number {
+  const stock = Number(
+    comic.stock_quantity ?? comic.stock ?? comic.quantity,
+  );
+
+  return Number.isFinite(stock) && stock >= 0 ? stock : 1;
+}
+
+function getCategoryName(comic: Record<string, unknown>): string {
+  const relation = comic.categories;
+  const relatedCategory =
+    Array.isArray(relation) ? relation[0] : relation;
+
+  if (
+    typeof relatedCategory === "object" &&
+    relatedCategory !== null &&
+    "name" in relatedCategory &&
+    typeof relatedCategory.name === "string" &&
+    relatedCategory.name.trim()
+  ) {
+    return relatedCategory.name.trim();
+  }
+
+  for (const key of ["category", "category_name", "genre"] as const) {
+    const value = comic[key];
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+
+  return "Uncategorized";
+}
+
 async function getStatistics(): Promise<DashboardStatistics> {
   const [
     { count: totalComics, error: comicsError },
@@ -21,15 +67,13 @@ async function getStatistics(): Promise<DashboardStatistics> {
     supabase.from("comics").select("*"),
   ]);
 
-  if (comicsError) throw comicsError;
-  if (customersError) throw customersError;
-  if (ordersError) throw ordersError;
-  if (inventoryError) throw inventoryError;
+  if (comicsError) throw toError(comicsError, "Could not load comic totals.");
+  if (customersError) throw toError(customersError, "Could not load customer totals.");
+  if (ordersError) throw toError(ordersError, "Could not load order totals.");
+  if (inventoryError) throw toError(inventoryError, "Could not load inventory.");
 
   const inventoryValue = (comics ?? []).reduce((total, comic) => {
-    const stock = Number(
-      comic.stock_quantity ?? comic.stock ?? comic.quantity ?? 0,
-    );
+    const stock = getStockQuantity(comic as Record<string, unknown>);
 
     return (
       total +
@@ -61,10 +105,11 @@ function normalizeStatus(status: unknown): OrderStatus {
 async function getRecentOrders(): Promise<RecentOrder[]> {
   const { data, error } = await supabase
     .from("orders")
-    .select("*")
+    .select("*,customers(name)")
+    .order("order_date", { ascending: false })
     .limit(5);
 
-  if (error) throw error;
+  if (error) throw toError(error, "Could not load recent orders.");
 
   return ((data ?? []) as Record<string, unknown>[]).map((order) => {
     const customerRelation = order.customers;
@@ -114,24 +159,16 @@ async function getRecentOrders(): Promise<RecentOrder[]> {
 async function getInventory(): Promise<InventoryCategory[]> {
   const { data, error } = await supabase
     .from("comics")
-    .select("*");
+    .select("*,categories(name)");
 
-  if (error) throw error;
+  if (error) throw toError(error, "Could not load inventory.");
 
   const categoryTotals: Record<string, number> = {};
 
   for (const comic of data ?? []) {
-    const category =
-      typeof comic.category === "string" && comic.category.trim()
-        ? comic.category
-        : typeof comic.category_name === "string" && comic.category_name.trim()
-          ? comic.category_name
-          : typeof comic.genre === "string" && comic.genre.trim()
-            ? comic.genre
-            : "Uncategorized";
-    const stock = Number(
-      comic.stock_quantity ?? comic.stock ?? comic.quantity ?? 0,
-    );
+    const record = comic as Record<string, unknown>;
+    const category = getCategoryName(record);
+    const stock = getStockQuantity(record);
 
     categoryTotals[category] =
       (categoryTotals[category] ?? 0) +

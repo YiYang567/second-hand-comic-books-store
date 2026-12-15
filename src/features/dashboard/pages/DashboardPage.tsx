@@ -119,7 +119,7 @@ const Dashboard = () => {
   return (
     <div className="dashboard">
       <div className="dashboard-heading">
-        
+        <h1>Dashboard</h1>
         {isFetching && <p>Refreshing dashboard...</p>}
       </div>
 

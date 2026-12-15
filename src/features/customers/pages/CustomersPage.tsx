@@ -6,6 +6,8 @@ import "../styles/customers.css";
 import AddCustomerForm from "../components/AddCustomerForm";
 import EditCustomerForm from "../components/EditCustomerForm";
 import { supabase } from "../../../lib/supabaseClient";
+import Button from "../../../components/common/Button";
+import "../../../styles/CommonStyles.css";
 
 
 
@@ -242,9 +244,9 @@ const handleDeleteCustomer = async (customer: Customer) => {
           <h1>Customers</h1>
           <p>Manage your customer database and membership information.</p>
         </div>
-        <button type="button" onClick={() => setShowAddForm(true)}>
+        <Button onClick={() => setShowAddForm(true)}>
           + Add Customer
-        </button>
+        </Button>
       </header>
 
       {/* customer summary */}
