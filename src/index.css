@@ -1,5 +1,95 @@
 @import "tailwindcss";
 
+:root,
+:root[data-theme="light"] {
+  --app-background: #f3f4f6;
+  --app-card: #ffffff;
+  --app-text: #111827;
+  --app-muted: #6b7280;
+  --app-border: #e5e7eb;
+  --app-sidebar: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --app-background: #111827;
+  --app-card: #1f2937;
+  --app-text: #f9fafb;
+  --app-muted: #d1d5db;
+  --app-border: #374151;
+  --app-sidebar: #1f2937;
+  --text-h: #f9fafb;
+  --text: #d1d5db;
+  --bg: #111827;
+  --border: #374151;
+}
+
+:root[data-theme="dark"] body {
+  background: var(--app-background);
+}
+
+:root[data-theme="dark"] .app-header,
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .profile-card,
+:root[data-theme="dark"] .profile-summary-card,
+:root[data-theme="dark"] .profile-details-card,
+:root[data-theme="dark"] .orders-table-container,
+:root[data-theme="dark"] .order-details-card,
+:root[data-theme="dark"] .comic-card,
+:root[data-theme="dark"] .comic-form,
+:root[data-theme="dark"] .comic-delete-dialog,
+:root[data-theme="dark"] .comic-details-dialog {
+  background: var(--app-card);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .header-title h1,
+:root[data-theme="dark"] .profile-summary-copy h1,
+:root[data-theme="dark"] .profile-details-card h2,
+:root[data-theme="dark"] .settings-section-heading h2,
+:root[data-theme="dark"] .header-title h1,
+:root[data-theme="dark"] .user-email,
+:root[data-theme="dark"] .sidebar-brand h1,
+:root[data-theme="dark"] .sidebar-nav-link,
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .dashboard-empty-state h2 {
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .section-heading p,
+:root[data-theme="dark"] .dashboard-empty-state p,
+:root[data-theme="dark"] .dashboard-loading {
+  color: #d1d5db;
+}
+
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .inventory-chart,
+:root[data-theme="dark"] .recent-orders,
+:root[data-theme="dark"] .quick-action-card,
+:root[data-theme="dark"] .dashboard-loading,
+:root[data-theme="dark"] .dashboard-empty-state {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #111827;
+}
+
+:root[data-theme="dark"] .stat-card h3,
+:root[data-theme="dark"] .stat-card .stat-title,
+:root[data-theme="dark"] .stat-card .stat-description,
+:root[data-theme="dark"] .inventory-chart-header h2,
+:root[data-theme="dark"] .inventory-chart-header p,
+:root[data-theme="dark"] .inventory-empty-state p,
+:root[data-theme="dark"] .recent-orders-header h2,
+:root[data-theme="dark"] .recent-orders-header p,
+:root[data-theme="dark"] .recent-orders td,
+:root[data-theme="dark"] .recent-orders th,
+:root[data-theme="dark"] .quick-action-card h3,
+:root[data-theme="dark"] .quick-action-card p,
+:root[data-theme="dark"] .dashboard-empty-state h2,
+:root[data-theme="dark"] .dashboard-empty-state p {
+  color: #111827;
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;

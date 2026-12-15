@@ -18,7 +18,7 @@ async function getStatistics(): Promise<DashboardStatistics> {
     supabase.from("comics").select("*", { count: "exact", head: true }),
     supabase.from("customers").select("*", { count: "exact", head: true }),
     supabase.from("orders").select("*", { count: "exact", head: true }),
-    supabase.from("comics").select("price, stock_quantity"),
+    supabase.from("comics").select("*"),
   ]);
 
   if (comicsError) throw comicsError;
@@ -27,9 +27,13 @@ async function getStatistics(): Promise<DashboardStatistics> {
   if (inventoryError) throw inventoryError;
 
   const inventoryValue = (comics ?? []).reduce((total, comic) => {
+    const stock = Number(
+      comic.stock_quantity ?? comic.stock ?? comic.quantity ?? 0,
+    );
+
     return (
       total +
-      Number(comic.price ?? 0) * Number(comic.stock_quantity ?? 0)
+      Number(comic.price ?? 0) * stock
     );
   }, 0);
 
@@ -110,17 +114,28 @@ async function getRecentOrders(): Promise<RecentOrder[]> {
 async function getInventory(): Promise<InventoryCategory[]> {
   const { data, error } = await supabase
     .from("comics")
-    .select("category, stock_quantity");
+    .select("*");
 
   if (error) throw error;
 
   const categoryTotals: Record<string, number> = {};
 
   for (const comic of data ?? []) {
-    const category = comic.category || "Uncategorized";
+    const category =
+      typeof comic.category === "string" && comic.category.trim()
+        ? comic.category
+        : typeof comic.category_name === "string" && comic.category_name.trim()
+          ? comic.category_name
+          : typeof comic.genre === "string" && comic.genre.trim()
+            ? comic.genre
+            : "Uncategorized";
+    const stock = Number(
+      comic.stock_quantity ?? comic.stock ?? comic.quantity ?? 0,
+    );
+
     categoryTotals[category] =
       (categoryTotals[category] ?? 0) +
-      Number(comic.stock_quantity ?? 0);
+      stock;
   }
 
   return Object.entries(categoryTotals).map(([category, comics]) => ({

@@ -51,7 +51,7 @@ const InventoryChart = ({ data }: InventoryChartProps) => {
 
               <XAxis
                 dataKey="category"
-                tick={{ fontSize: 12, fill: "#6b7280" }}
+                tick={{ fontSize: 12, fill: "#111827" }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -60,7 +60,7 @@ const InventoryChart = ({ data }: InventoryChartProps) => {
                 allowDecimals={false}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: "#6b7280" }}
+                tick={{ fontSize: 12, fill: "#111827" }}
               />
 
               <Tooltip
