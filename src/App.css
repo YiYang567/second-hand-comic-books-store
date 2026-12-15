@@ -202,22 +202,30 @@
   color: #111827;
 }
 
-.comic-books-page > h2 {
+.comic-books-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.comic-books-header h2 {
   font-size: 32px;
   font-weight: 700;
   margin: 0 0 8px;
   color: #111827;
 }
 
-.comic-books-page > p {
+.comic-books-header p {
   color: #687087;
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 17px;
 }
 
 /* Add Comic Button */
 
-.comic-books-page > button {
+.comic-books-header > button {
   display: inline-block;
   background: #4b4780;
   color: white;
@@ -230,11 +238,11 @@
   transition: background 0.2s ease;
 }
 
-.comic-books-page > button:hover {
+.comic-books-header > button:hover {
   background: #393564;
 }
 
-.comic-books-page > button:disabled {
+.comic-books-header > button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -670,7 +678,11 @@
     padding: 16px;
   }
 
-  .comic-books-page > h2 {
+  .comic-books-header {
+    align-items: flex-start;
+  }
+
+  .comic-books-header h2 {
     font-size: 26px;
   }
 

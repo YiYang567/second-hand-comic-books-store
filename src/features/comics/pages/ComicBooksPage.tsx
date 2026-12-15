@@ -10,6 +10,8 @@ import ComicList from "../components/ComicList";
 import ComicForm from "../components/ComicForm";
 import ComicDeleteDialog from "../components/ComicDeleteDialog";
 import ComicDetails from "../components/ComicDetails";
+import Button from "../../../components/common/Button";
+import "../../../styles/CommonStyles.css";
 
 function ComicBooksPage() {
   const [comics, setComics] = useState<Comic[]>([]);
@@ -155,25 +157,28 @@ function ComicBooksPage() {
 
   return (
     <div className="comic-books-page">
-      <h2>Comic Books</h2>
-      <p>Manage your second-hand comic book catalogue.</p>
+      <header className="comic-books-header">
+        <div>
+          <h2>Comic Books</h2>
+          <p>Manage your second-hand comic book catalogue.</p>
+        </div>
+
+        <Button
+          onClick={() => {
+            setEditingComic(null);
+            setShowForm(true);
+          }}
+          disabled={saving}
+        >
+          + Add Comic
+        </Button>
+      </header>
 
       {errorMessage && (
         <p role="alert" className="error-message">
           Error: {errorMessage}
         </p>
       )}
-
-      <button
-        type="button"
-        onClick={() => {
-          setEditingComic(null);
-          setShowForm(true);
-        }}
-        disabled={saving}
-      >
-        Add Comic
-      </button>
 
       {showForm && (
         <ComicForm onSave={handleAddComic} onCancel={handleCancelForm} />

@@ -51,7 +51,10 @@
 :root[data-theme="dark"] .user-email,
 :root[data-theme="dark"] .sidebar-brand h1,
 :root[data-theme="dark"] .sidebar-nav-link,
+:root[data-theme="dark"] .h1,
 :root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .dashboard-heading h1,
+:root[data-theme="dark"] .comic-books-header h2,
 :root[data-theme="dark"] .dashboard-empty-state h2 {
   color: var(--app-text);
 }
@@ -80,15 +83,71 @@
   color: #6b7280;
 }
 
+:root[data-theme="dark"] .comic-books-page,
+:root[data-theme="dark"] .comic-books-header p,
+:root[data-theme="dark"] .comic-books-page > p,
+:root[data-theme="dark"] .comic-books-page > p:has(+ .comic-list-container),
+:root[data-theme="dark"] .comic-books-page > p:has(+ .comic-empty-state) {
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .comic-search input,
+:root[data-theme="dark"] .comic-filters select {
+  background: var(--app-card);
+  color: var(--app-text);
+  border-color: var(--app-border);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .comic-search input::placeholder {
+  color: var(--app-muted);
+}
+
+:root[data-theme="dark"] .comic-list-container,
+:root[data-theme="dark"] .comic-empty-state {
+  background: var(--app-card);
+  border-color: var(--app-border);
+  color: var(--app-text);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .comic-list-title,
+:root[data-theme="dark"] .comic-empty-state h3 {
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .comic-table thead {
+  background: #4b5563;
+}
+
+:root[data-theme="dark"] .comic-table th {
+  color: #ffffff;
+  border-bottom-color: #6b7280;
+}
+
+:root[data-theme="dark"] .comic-table td {
+  color: var(--app-text);
+  border-bottom-color: var(--app-border);
+}
+
+:root[data-theme="dark"] .comic-table tbody tr:hover {
+  background: #374151;
+}
+
+:root[data-theme="dark"] .comic-title-cell strong {
+  color: #ffffff;
+}
+
 :root[data-theme="dark"] .stat-card,
 :root[data-theme="dark"] .inventory-chart,
 :root[data-theme="dark"] .recent-orders,
 :root[data-theme="dark"] .quick-action-card,
 :root[data-theme="dark"] .dashboard-loading,
 :root[data-theme="dark"] .dashboard-empty-state {
-  background: #ffffff;
-  border-color: #e5e7eb;
-  color: #111827;
+  background: var(--app-card);
+  border-color: var(--app-border);
+  color: var(--app-text);
+  box-shadow: none;
 }
 
 :root[data-theme="dark"] .stat-card h3,
@@ -101,11 +160,133 @@
 :root[data-theme="dark"] .recent-orders-header p,
 :root[data-theme="dark"] .recent-orders td,
 :root[data-theme="dark"] .recent-orders th,
+:root[data-theme="dark"] .recent-orders tbody td,
+:root[data-theme="dark"] .recent-orders .order-id,
+:root[data-theme="dark"] .recent-orders .order-customer,
+:root[data-theme="dark"] .recent-orders .order-date,
+:root[data-theme="dark"] .recent-orders .order-total,
 :root[data-theme="dark"] .quick-action-card h3,
 :root[data-theme="dark"] .quick-action-card p,
 :root[data-theme="dark"] .dashboard-empty-state h2,
 :root[data-theme="dark"] .dashboard-empty-state p {
-  color: #111827;
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .dashboard,
+:root[data-theme="dark"] .dashboard-heading,
+:root[data-theme="dark"] .dashboard-heading h1,
+:root[data-theme="dark"] .dashboard-heading p,
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .section-heading p,
+:root[data-theme="dark"] .quick-actions,
+:root[data-theme="dark"] .quick-actions-header h2,
+:root[data-theme="dark"] .quick-actions-header p,
+:root[data-theme="dark"] .inventory-chart,
+:root[data-theme="dark"] .inventory-chart-header h2,
+:root[data-theme="dark"] .inventory-chart-header p,
+:root[data-theme="dark"] .recent-orders,
+:root[data-theme="dark"] .recent-orders-header h2,
+:root[data-theme="dark"] .recent-orders-header p,
+:root[data-theme="dark"] .recent-orders td,
+:root[data-theme="dark"] .recent-orders th,
+:root[data-theme="dark"] .recent-orders .order-id,
+:root[data-theme="dark"] .recent-orders .order-customer,
+:root[data-theme="dark"] .recent-orders .order-date,
+:root[data-theme="dark"] .recent-orders .order-total {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .recent-orders-table .order-id,
+:root[data-theme="dark"] .recent-orders-table .order-customer,
+:root[data-theme="dark"] .recent-orders-table .order-date,
+:root[data-theme="dark"] .recent-orders-table .order-total {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .orders-table-container,
+:root[data-theme="dark"] .orders-table {
+  background: var(--app-card);
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+
+:root[data-theme="dark"] .orders-table caption,
+:root[data-theme="dark"] .orders-table td,
+:root[data-theme="dark"] .orders-table th,
+:root[data-theme="dark"] .orders-description,
+:root[data-theme="dark"] .orders-page,
+:root[data-theme="dark"] .orders-page .h1 {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .orders-table th {
+  background: #4b5563;
+  border-bottom-color: #6b7280;
+}
+
+:root[data-theme="dark"] .orders-table td {
+  border-bottom-color: var(--app-border);
+}
+
+:root[data-theme="dark"] .orders-table tbody tr:hover {
+  background: #374151;
+}
+
+:root[data-theme="dark"] .recharts-text,
+:root[data-theme="dark"] .recharts-cartesian-axis-tick-value,
+:root[data-theme="dark"] .recharts-legend-item-text,
+:root[data-theme="dark"] .recharts-tooltip-label,
+:root[data-theme="dark"] .recharts-tooltip-item {
+  fill: #ffffff;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .recent-orders-header,
+:root[data-theme="dark"] .inventory-chart-header {
+  border-color: var(--app-border);
+}
+
+:root[data-theme="dark"] .recent-orders th {
+  background: #4b5563;
+  color: #ffffff;
+  border-bottom-color: #6b7280;
+}
+
+:root[data-theme="dark"] .recent-orders td {
+  border-bottom-color: var(--app-border);
+}
+
+:root[data-theme="dark"] .recent-orders tbody tr:hover {
+  background: #374151;
+}
+
+:root[data-theme="dark"] .quick-action-card:hover {
+  background: #374151;
+}
+
+:root[data-theme="dark"] .stat-card .stat-icon.icon-blue {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+:root[data-theme="dark"] .stat-card .stat-icon.icon-green {
+  background: #14532d;
+  color: #86efac;
+}
+
+:root[data-theme="dark"] .stat-card .stat-icon.icon-orange {
+  background: #7c4a03;
+  color: #fdba74;
+}
+
+:root[data-theme="dark"] .stat-card .stat-icon.icon-purple {
+  background: #581c87;
+  color: #d8b4fe;
+}
+
+:root[data-theme="dark"] .stat-card .stat-icon svg {
+  color: currentColor;
+  stroke: currentColor;
 }
 
 :root {

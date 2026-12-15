@@ -99,7 +99,7 @@ describe("ComicBooksPage", () => {
     render(<ComicBooksPage />);
     await screen.findByText("No comic books available yet.");
 
-    await user.click(screen.getByRole("button", { name: "Add Comic" }));
+    await user.click(screen.getByRole("button", { name: "+ Add Comic" }));
     await user.type(screen.getByLabelText("Title"), "Batman");
     await user.type(screen.getByLabelText("Author"), "Bob Kane");
     await user.type(screen.getByLabelText("Publisher"), "DC");
