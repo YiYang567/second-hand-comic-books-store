@@ -392,6 +392,29 @@
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+
+.customer-form-actions button {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.customer-form-actions button:first-child {
+  background: #4b4780;
+  color: white;
+}
+
+.customer-form-actions button:first-child:hover {
+  background: #393564;
+}
+
+.customer-form-actions button:last-child {
+  background: #eeeef2;
+  color: #44445b;
+}
+
 .customer-actions {
   display: flex;
   gap: 0.5rem;
