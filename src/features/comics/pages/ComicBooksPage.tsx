@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { Comic } from "../types";
 import {
   getComics,
+  getCategories,
+  getPublishers,
   addComic,
   updateComic,
   deleteComic,
@@ -15,6 +17,8 @@ import "../../../styles/CommonStyles.css";
 
 function ComicBooksPage() {
   const [comics, setComics] = useState<Comic[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [publishers, setPublishers] = useState<string[]>([]);
 
   const [showForm, setShowForm] = useState(false);
   const [editingComic, setEditingComic] = useState<Comic | null>(null);
@@ -37,8 +41,14 @@ function ComicBooksPage() {
         setLoading(true);
         setErrorMessage("");
 
-        const data = await getComics();
-        setComics(data);
+        const [comicData, categoryData, publisherData] = await Promise.all([
+          getComics(),
+          getCategories(),
+          getPublishers(),
+        ]);
+        setComics(comicData);
+        setCategories(categoryData);
+        setPublishers(publisherData);
       } catch (error) {
         console.error("Error loading comics:", error);
         setErrorMessage(
@@ -81,6 +91,12 @@ function ComicBooksPage() {
       const savedComic = await addComic(newComic);
 
       setComics((previous) => [...previous, savedComic]);
+      setCategories((previous) =>
+        [...new Set([...previous, savedComic.category])].sort(),
+      );
+      setPublishers((previous) =>
+        [...new Set([...previous, savedComic.publisher])].sort(),
+      );
       setShowForm(false);
     } catch (error) {
       console.error("Error adding comic:", error);
@@ -105,6 +121,12 @@ function ComicBooksPage() {
         previous.map((comic) =>
           comic.id === savedComic.id ? savedComic : comic,
         ),
+      );
+      setCategories((previous) =>
+        [...new Set([...previous, savedComic.category])].sort(),
+      );
+      setPublishers((previous) =>
+        [...new Set([...previous, savedComic.publisher])].sort(),
       );
 
       if (selectedComic?.id === savedComic.id) {
@@ -206,27 +228,29 @@ function ComicBooksPage() {
 
       <div className="comic-filters">
         <select
+          aria-label="Filter by category"
           value={selectedCategory}
           onChange={(event) => setSelectedCategory(event.target.value)}
         >
           <option value="">All Categories</option>
-          <option value="Superhero">Superhero</option>
-          <option value="Adventure">Adventure</option>
-          <option value="Action">Action</option>
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
         </select>
 
         <select
+          aria-label="Filter by publisher"
           value={selectedPublisher}
           onChange={(event) => setSelectedPublisher(event.target.value)}
         >
           <option value="">All Publishers</option>
-          {[...new Set(comics.map((comic) => comic.publisher))].map(
-            (publisher) => (
-              <option key={publisher} value={publisher}>
-                {publisher}
-              </option>
-            ),
-          )}
+          {publishers.map((publisher) => (
+            <option key={publisher} value={publisher}>
+              {publisher}
+            </option>
+          ))}
         </select>
 
         <select
@@ -234,9 +258,11 @@ function ComicBooksPage() {
           onChange={(event) => setSelectedCondition(event.target.value)}
         >
           <option value="">All Conditions</option>
-          <option value="Very Good">Very Good</option>
+          <option value="New">New</option>
+          <option value="Like New">Like New</option>
           <option value="Good">Good</option>
           <option value="Fair">Fair</option>
+          <option value="Poor">Poor</option> 
         </select>
       </div>
 

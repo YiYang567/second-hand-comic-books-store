@@ -8,7 +8,14 @@ vi.mock("../../../lib/supabaseClient", () => ({
   supabase: supabaseMock,
 }));
 
-import { addComic, deleteComic, getComics, updateComic } from "./comicService";
+import {
+  addComic,
+  deleteComic,
+  getCategories,
+  getComics,
+  getPublishers,
+  updateComic,
+} from "./comicService";
 import type { Comic } from "../types";
 
 const comicRow = {
@@ -108,6 +115,52 @@ describe("comicService", () => {
     supabaseMock.from.mockReturnValue(builder);
 
     await expect(getComics()).rejects.toThrow("Could not fetch comics");
+  });
+
+  it("fetches category names ordered alphabetically", async () => {
+    const builder = createBuilder({
+      data: [{ name: "Superhero" }, { name: "Adventure" }],
+    });
+    supabaseMock.from.mockReturnValue(builder);
+
+    await expect(getCategories()).resolves.toEqual(["Superhero", "Adventure"]);
+
+    expect(supabaseMock.from).toHaveBeenCalledWith("categories");
+    expect(builder.select).toHaveBeenCalledWith("name");
+    expect(builder.order).toHaveBeenCalledWith("name", { ascending: true });
+  });
+
+  it("throws when fetching categories fails", async () => {
+    const builder = createBuilder({
+      error: new Error("Could not fetch categories"),
+    });
+    supabaseMock.from.mockReturnValue(builder);
+
+    await expect(getCategories()).rejects.toThrow("Could not fetch categories");
+  });
+
+  it("fetches publisher names ordered alphabetically", async () => {
+    const builder = createBuilder({
+      data: [{ name: "DC" }, { name: "Marvel" }],
+    });
+    supabaseMock.from.mockReturnValue(builder);
+
+    await expect(getPublishers()).resolves.toEqual(["DC", "Marvel"]);
+
+    expect(supabaseMock.from).toHaveBeenCalledWith("publishers");
+    expect(builder.select).toHaveBeenCalledWith("name");
+    expect(builder.order).toHaveBeenCalledWith("name", { ascending: true });
+  });
+
+  it("throws when fetching publishers fails", async () => {
+    const builder = createBuilder({
+      error: new Error("Could not fetch publishers"),
+    });
+    supabaseMock.from.mockReturnValue(builder);
+
+    await expect(getPublishers()).rejects.toThrow(
+      "Could not fetch publishers",
+    );
   });
 
   it("creates reference records and adds a comic", async () => {

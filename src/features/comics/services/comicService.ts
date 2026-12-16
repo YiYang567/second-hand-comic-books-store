@@ -83,6 +83,28 @@ export async function getComics(): Promise<Comic[]> {
   return (data as unknown as ComicRow[]).map(mapComic);
 }
 
+export async function getCategories(): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("categories")
+    .select("name")
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+
+  return data.map(({ name }) => name);
+}
+
+export async function getPublishers(): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("publishers")
+    .select("name")
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+
+  return data.map(({ name }) => name);
+}
+
 export async function addComic(comic: Omit<Comic, "id">): Promise<Comic> {
   const [authorId, publisherId, categoryId] = await Promise.all([
     getReferenceId("authors", comic.author),

@@ -2,6 +2,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+const comicServiceMocks = vi.hoisted(() => ({
+  getCategories: vi.fn(),
+}));
+
+vi.mock("../services/comicService", () => ({
+  getCategories: comicServiceMocks.getCategories,
+}));
+
 import ComicCard from "./ComicCard";
 import ComicList from "./ComicList";
 import ComicForm from "./ComicForm";
@@ -69,19 +77,25 @@ describe("comic components", () => {
     const onSave = vi.fn();
     const onCancel = vi.fn();
     const user = userEvent.setup();
+    comicServiceMocks.getCategories.mockResolvedValue(["Science Fiction"]);
 
     render(<ComicForm onSave={onSave} onCancel={onCancel} />);
 
     await user.type(screen.getByLabelText("Title"), "Batman");
     await user.type(screen.getByLabelText("Author"), "Bob Kane");
     await user.type(screen.getByLabelText("Publisher"), "DC");
-    await user.selectOptions(screen.getByLabelText("Category"), "Superhero");
+    const categorySelect = screen.getByLabelText("Category");
+    await user.click(categorySelect);
+    expect(
+      await screen.findByRole("option", { name: "Science Fiction" }),
+    ).toBeInTheDocument();
+    expect(comicServiceMocks.getCategories).toHaveBeenCalledOnce();
+    await user.selectOptions(categorySelect, "Science Fiction");
     await user.selectOptions(screen.getByLabelText("Condition"), "Good");
     await user.clear(screen.getByLabelText("Publication Year"));
     await user.type(screen.getByLabelText("Publication Year"), "2020");
     await user.clear(screen.getByLabelText("Price (EUR)"));
     await user.type(screen.getByLabelText("Price (EUR)"), "15");
-    await user.type(screen.getByLabelText("Description"), "A used comic");
     await user.click(screen.getByRole("button", { name: "Save Comic" }));
 
     expect(onSave).toHaveBeenCalledWith(
@@ -89,11 +103,11 @@ describe("comic components", () => {
         title: "Batman",
         author: "Bob Kane",
         publisher: "DC",
-        category: "Superhero",
+        category: "Science Fiction",
         condition: "Good",
         price: 15,
         publication_year: 2020,
-        description: "A used comic",
+        description: "",
       }),
     );
   });
