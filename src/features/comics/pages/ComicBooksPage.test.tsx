@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const comicMocks = vi.hoisted(() => ({
   getComics: vi.fn(),
+  getCategories: vi.fn(),
+  getPublishers: vi.fn(),
   addComic: vi.fn(),
   updateComic: vi.fn(),
   deleteComic: vi.fn(),
@@ -29,9 +31,13 @@ const batman: Comic = {
 describe("ComicBooksPage", () => {
   beforeEach(() => {
     comicMocks.getComics.mockReset();
+    comicMocks.getCategories.mockReset();
+    comicMocks.getPublishers.mockReset();
     comicMocks.addComic.mockReset();
     comicMocks.updateComic.mockReset();
     comicMocks.deleteComic.mockReset();
+    comicMocks.getCategories.mockResolvedValue(["Superhero", "Manga"]);
+    comicMocks.getPublishers.mockResolvedValue(["DC", "Image Comics"]);
   });
 
   it("shows loading and then renders comics", async () => {
@@ -91,6 +97,23 @@ describe("ComicBooksPage", () => {
     expect(screen.getByText("Spider-Man")).toBeInTheDocument();
   });
 
+  it("loads category and publisher filter options from the database", async () => {
+    comicMocks.getComics.mockResolvedValue([batman]);
+
+    render(<ComicBooksPage />);
+
+    await screen.findByText("Batman");
+
+    expect(comicMocks.getCategories).toHaveBeenCalledOnce();
+    expect(comicMocks.getPublishers).toHaveBeenCalledOnce();
+    expect(
+      screen.getByRole("option", { name: "Manga" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Image Comics" }),
+    ).toBeInTheDocument();
+  });
+
   it("adds a comic through the form", async () => {
     comicMocks.getComics.mockResolvedValue([]);
     comicMocks.addComic.mockResolvedValue(batman);
@@ -103,7 +126,10 @@ describe("ComicBooksPage", () => {
     await user.type(screen.getByLabelText("Title"), "Batman");
     await user.type(screen.getByLabelText("Author"), "Bob Kane");
     await user.type(screen.getByLabelText("Publisher"), "DC");
-    await user.selectOptions(screen.getByLabelText("Category"), "Superhero");
+    const categorySelect = screen.getByLabelText("Category");
+    await user.click(categorySelect);
+    await screen.findByRole("option", { name: "Superhero" });
+    await user.selectOptions(categorySelect, "Superhero");
     await user.selectOptions(screen.getByLabelText("Condition"), "Good");
     await user.clear(screen.getByLabelText("Publication Year"));
     await user.type(screen.getByLabelText("Publication Year"), "2020");

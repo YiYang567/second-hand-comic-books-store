@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { getCategories } from "../services/comicService";
 import type { Comic } from "../types";
 
 interface ComicFormProps {
@@ -14,6 +15,11 @@ type FormField = keyof FormData;
 function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
   const currentYear = 2026;
 
+  const [categories, setCategories] = useState<string[]>([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [categoryError, setCategoryError] = useState("");
+
   const [formData, setFormData] = useState<FormData>({
     title: initialComic?.title ?? "",
     author: initialComic?.author ?? "",
@@ -24,6 +30,25 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
     publication_year: initialComic?.publication_year ?? currentYear,
     description: initialComic?.description ?? "",
   });
+
+  async function loadCategories() {
+    if (categoriesLoaded || categoriesLoading) return;
+
+    setCategoriesLoading(true);
+    setCategoryError("");
+
+    try {
+      setCategories(await getCategories());
+      setCategoriesLoaded(true);
+    } catch (error) {
+      console.error("Error loading comic categories:", error);
+      setCategoryError(
+        error instanceof Error ? error.message : "Failed to load categories.",
+      );
+    } finally {
+      setCategoriesLoading(false);
+    }
+  }
 
   function handleChange(
     event: ChangeEvent<
@@ -92,13 +117,29 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
             name="category"
             value={formData.category}
             onChange={handleChange}
+            onFocus={() => void loadCategories()}
             required
           >
-            <option value="">Select Category</option>
-            <option value="Superhero">Superhero</option>
-            <option value="Adventure">Adventure</option>
-            <option value="Action">Action</option>
+            <option value="">
+              {categoriesLoading
+                ? "Loading categories..."
+                : categoryError
+                  ? "Could not load categories"
+                  : !categoriesLoaded
+                    ? "Click to load categories"
+                    : categories.length > 0
+                      ? "Select Category"
+                      : "No categories available"}
+            </option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
           </select>
+          {categoryError && (
+            <p role="alert">Could not load categories: {categoryError}</p>
+          )}
         </div>
 
         <div className="comic-form-field">
@@ -155,7 +196,6 @@ function ComicForm({ onSave, onCancel, initialComic }: ComicFormProps) {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            required
           />
         </div>
       </div>
